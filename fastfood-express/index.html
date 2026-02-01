@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فست‌فود اکسپرس</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#ef4444">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="فست‌فود">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-actions">
+            <div class="cart-icon"><span class="cart-count-badge">0</span></div>
+        </div>
+       
+        <div class="logo">فست‌فود اکسپرس</div>
+        <button class="menu-toggle" id="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+    
+    <!-- منوی کشویی -->
+    <div class="off-canvas-overlay" id="off-canvas-overlay"></div>
+    <div class="off-canvas-menu" id="off-canvas-menu">
+        <div class="off-canvas-header">
+            <h2>منو</h2>
+            <button class="close-menu" id="close-menu">&times;</button>
+        </div>
+        <div class="off-canvas-body">
+            <!-- بخش سبد خرید -->
+            <div class="off-canvas-section">
+                <h3>🛒 سبد خرید شما</h3>
+                <div class="cart-preview" id="cart-preview">
+                    <!-- آیتم‌های سبد خرید اینجا لود می‌شوند -->
+                </div>
+                <div class="cart-preview-total">
+                    مجموع: <span id="cart-preview-total">$0.00</span>
+                </div>
+                <div class="off-canvas-actions">
+                    <button class="view-cart-btn" id="view-cart-btn">مشاهده کامل سبد خرید</button>
+                    <button class="checkout-btn" id="checkout-preview-btn">تسویه حساب</button>
+                </div>
+            </div>
+            
+            <!-- بخش حساب کاربری -->
+            <div class="off-canvas-section">
+                <h3>👤 حساب کاربری</h3>
+                <div class="account-options">
+                    <button class="account-option" id="login-btn">
+                        <span class="account-icon">🔐</span>
+                        <span class="account-text">ورود / ثبت‌نام</span>
+                    </button>
+                    <button class="account-option" id="order-history-btn">
+                        <span class="account-icon">📋</span>
+                        <span class="account-text">تاریخچه سفارشات</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- اطلاعات برنامه -->
+            <div class="off-canvas-section">
+                <h3>ℹ️ اطلاعات</h3>
+                <div class="app-info">
+                    <div class="info-item">
+                        <span class="info-label">نسخه:</span>
+                        <span class="info-value">1.0.0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">پشتیبانی:</span>
+                        <span class="info-value">support@fastfood.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مدال کامل سبد خرید -->
+    <div class="modal-overlay" id="cart-modal-overlay" style="display: none;">
+        <div class="cart-modal">
+            <div class="cart-header">
+                <h2>سبد خرید شما</h2>
+                <button class="close-cart">&times;</button>
+            </div>
+            <div class="cart-items" id="cart-items">
+                <!-- آیتم‌های سبد خرید اینجا لود می‌شوند -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">مجموع: $0.00</div>
+                <button class="checkout-btn">تسویه حساب</button>
+                <button class="clear-cart-btn">خالی کردن سبد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مدال‌های احراز هویت -->
+    <div class="modal-overlay" id="auth-modal-overlay" style="display: none;">
+        <div class="auth-modal">
+            <div class="auth-header">
+                <h2 id="auth-modal-title">ورود</h2>
+                <button class="close-auth">&times;</button>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">ورود</button>
+                <button class="auth-tab" data-tab="signup">ثبت‌نام</button>
+            </div>
+            
+            <!-- فرم ورود -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">ایمیل</label>
+                    <input type="email" id="login-email" required placeholder="ایمیل خود را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">رمز عبور</label>
+                    <input type="password" id="login-password" required placeholder="رمز عبور خود را وارد کنید">
+                </div>
+                <button type="submit" class="auth-submit-btn">ورود</button>
+            </form>
+            
+            <!-- فرم ثبت‌نام -->
+            <form id="signup-form" class="auth-form">
+                <div class="form-group">
+                    <label for="signup-name">نام کامل</label>
+                    <input type="text" id="signup-name" required placeholder="نام کامل خود را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">ایمیل</label>
+                    <input type="email" id="signup-email" required placeholder="ایمیل خود را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">رمز عبور</label>
+                    <input type="password" id="signup-password" required placeholder="یک رمز عبور ایجاد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="signup-phone">شماره تلفن</label>
+                    <input type="tel" id="signup-phone" placeholder="شماره تلفن (اختیاری)">
+                </div>
+                <button type="submit" class="auth-submit-btn">ایجاد حساب</button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>با ادامه، شما با <a href="#">شرایط خدمات</a> و <a href="#">سیاست حریم خصوصی</a> موافقت می‌کنید</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- مدال پروفایل -->
+    <div class="modal-overlay" id="profile-modal-overlay" style="display: none;">
+        <div class="profile-modal">
+            <div class="profile-header">
+                <h2>حساب من</h2>
+                <button class="close-profile">&times;</button>
+            </div>
+            
+            <div class="profile-content">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <h3 id="profile-name">نام کاربر</h3>
+                        <p id="profile-email">user@example.com</p>
+                        <p id="profile-role" class="member-since">کاربر</p>
+                        <p class="member-since">عضو از <span id="member-since">۲۰۲۴</span></p>
+                    </div>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-orders">0</span>
+                        <span class="stat-label">سفارشات کل</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-spent">$0</span>
+                        <span class="stat-label">مجموع هزینه‌ها</span>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <button class="profile-action-btn" id="edit-profile-btn">
+                        <span class="action-icon">✏️</span>
+                        ویرایش پروفایل
+                    </button>
+                    <button class="profile-action-btn" id="admin-panel-btn" style="display: none;">
+                        <span class="action-icon">👑</span>
+                        پنل ادمین
+                    </button>
+                    <button class="profile-action-btn" id="logout-btn">
+                        <span class="action-icon">🚪</span>
+                        خروج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- صفحه اصلی منو -->
+        <div id="main-menu" class="menu-screen">
+            <div class="menu-categories">
+                <button class="category-btn active" data-category="normal">منوی عادی</button>
+                <button class="category-btn" data-category="custom">ساخت سفارشی</button>
+            </div>
+            
+            <div class="menu-list" id="menu-items-container">
+                <!-- آیتم‌های منو اینجا لود می‌شوند -->
+            </div>
+        </div>
+        
+        <!-- صفحه ساخت سفارش -->
+        <div id="build-page" class="build-page">
+            <button class="back-btn" id="back-btn">← بازگشت به منو</button>
+            <div class="build-header">
+                <h1 id="build-food-name">برگر خود را بسازید</h1>
+            </div>
+            
+            <div class="food-visualization" id="food-visualization">
+                <div class="base-food" id="base-food">🍔</div>
+                <!-- ردیج ایموجی با علامت‌های جمع اینجا اضافه می‌شود -->
+                <div class="emoji-row-container" id="emoji-row-container"></div>
+            </div>
+            
+            <div class="ingredients-container" id="ingredients-container">
+                <!-- دسته‌بندی مواد تشکیل‌دهنده اینجا لود می‌شود -->
+            </div>
+            
+            <div class="selected-ingredients">
+                <h3>سفارشی‌سازی شما</h3>
+                <div id="selected-ingredients-list">
+                    <!-- مواد انتخاب‌شده اینجا نشان داده می‌شود -->
+                </div>
+                <div class="total-price" id="total-price">مجموع: $0.00</div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="save-btn" id="save-btn">ذخیره سفارشی‌سازی</button>
+                <button class="reset-btn" id="reset-btn">بازنشانی</button>
+                <button class="add-cart-btn" id="add-cart-btn">افزودن به سبد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- کانتینر توست -->
+    <div id="toast-container"></div>
+    <!-- ماژول‌های جاوااسکریپت -->
+    <script src="js/data.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+    
+    <script>
+        // راه‌اندازی برنامه وقتی DOM لود شد
+        document.addEventListener('DOMContentLoaded', () => {
+            MainModule.init();
+            AuthModule.init();
+            PaymentModule.init();
+        });
+        
+        // ثبت Service Worker برای PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

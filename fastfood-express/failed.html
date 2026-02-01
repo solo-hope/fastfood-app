@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پرداخت ناموفق - فست‌فود اکسپرس</title>
+    <style>
+        body {
+            background-color: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .failed-container {
+            text-align: center;
+            padding: 2rem;
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            border: 1px solid #ef4444;
+            max-width: 400px;
+        }
+        .failed-icon {
+            font-size: 4rem;
+            color: #ef4444;
+            margin-bottom: 1rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .retry-button {
+            background-color: #ef4444;
+            color: white;
+        }
+        .retry-button:hover {
+            background-color: #dc2626;
+        }
+        .home-button {
+            background-color: #333;
+            color: white;
+            border: 1px solid #555;
+        }
+        .home-button:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="failed-container">
+        <div class="failed-icon">✗</div>
+        <h2>پرداخت ناموفق</h2>
+        <p>پرداخت شما قابل پردازش نبود.</p>
+        <p>دلایل احتمالی:</p>
+        <ul style="text-align: right; margin: 1rem 0;">
+            <li>موجودی ناکافی</li>
+            <li>مشکلات سرور بانک</li>
+            <li>اتمام زمان پرداخت</li>
+        </ul>
+        <div class="button-group">
+            <button class="button retry-button" onclick="window.location.href='index.html'">
+                تلاش مجدد
+            </button>
+            <button class="button home-button" onclick="window.location.href='index.html'">
+                بازگشت به صفحه اصلی
+            </button>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+</body>
+</html>

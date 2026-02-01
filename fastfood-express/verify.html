@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>در حال پردازش پرداخت...</title>
+  <style>
+    body {margin:0;padding:0;background:#111;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;flex-direction:column}
+    .box {background:#1f1f1f;padding:3rem;border-radius:16px;border:1px solid #444;text-align:center;max-width:480px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+    .spinner {width:70px;height:70px;border:6px solid #333;border-left:6px solid #ef4444;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 2rem}
+    @keyframes s{to{transform:rotate(360deg)}}
+    h2 {color:#ef4444;margin-bottom:1rem}
+    p {margin:1rem 0;line-height:1.7}
+    .btn {margin-top:2rem;padding:1rem 2.5rem;background:#ef4444;color:white;border:none;border-radius:12px;font-size:1.1rem;cursor:pointer;font-weight:bold}
+    .btn:hover {background:#dc2626}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="spinner"></div>
+    <h2>در حال پردازش پرداخت...</h2>
+    <p>لطفاً چند لحظه صبر کنید</p>
+    <p>در ۵ ثانیه به صفحه نتیجه هدایت می‌شوید</p>
+    <button class="btn" onclick="forceRedirect()">هدایت فوری</button>
+  </div>
+
+  <script src="js/toast.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/payment.js"></script>
+
+<script>
+    // غیرفعال کردن Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.unregister());
+      });
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const authority = params.get('Authority');
+    const status = params.get('Status');
+
+    function forceRedirect() {
+      clearTimeout(timeout);
+      doRedirect();
+    }
+
+    async function doRedirect() {
+      const saved = localStorage.getItem('fastfood_pending_payment');
+      if (!saved || !authority) {
+        window.location.href = 'canceled.html';
+        return;
+      }
+
+      const paymentData = JSON.parse(saved);
+
+      if (status === 'OK') {
+        try {
+          const verifyRes = await fetch(`${window.location.origin}/api/payment/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ authority, amount: paymentData.amount })
+          });
+
+          const result = await verifyRes.json();
+
+          if (result.success) {
+            // ============================================
+            // ==== ایجاد سفارش برای پنل کارکنان ====
+            // ============================================
+            const user = StateModule.getCurrentUser();
+            
+            // ایجاد آبجکت سفارش برای پنل کارکنان
+            const order = {
+              id: paymentData.orderId || `ORDER_${Date.now()}`,
+              items: paymentData.cartItems,
+              total: paymentData.totalDollars,
+              paymentRef: result.data.ref_id || '',
+              status: 'pending', // کارکنان این را به عنوان در انتظار می‌بینند
+              date: new Date().toISOString(),
+              deliveryType: 'pickup'
+            };
+            
+            // ذخیره سفارش در localStorage برای پنل کارکنان
+            // روش 1: رویکرد مستقیم localStorage (مطمئن‌تر)
+            const orders = JSON.parse(localStorage.getItem('fastfood_orders')) || [];
+            orders.push(order);
+            localStorage.setItem('fastfood_orders', JSON.stringify(orders));
+            
+            // روش 2: استفاده از StateModule اگر موجود باشد
+            try {
+              if (typeof StateModule !== 'undefined' && StateModule.addOrder) {
+                order.userId = user ? user.id : 'guest';
+                StateModule.addOrder(order);
+              }
+            } catch (e) {
+              console.log('استفاده از localStorage مستقیم برای ذخیره سفارش');
+            }
+            // ============================================
+
+            StateModule.clearCart();
+            localStorage.removeItem('fastfood_pending_payment');
+
+            showToast('پرداخت با موفقیت انجام شد! سفارش شما ثبت شد', 'success',5000);
+            window.location.href = 'success.html';
+          } else {
+            showToast('پرداخت ناموفق بود', 'error',5000);
+            window.location.href = 'canceled.html';
+          }
+        } catch (e) {
+          showToast('خطا در تأیید پرداخت', 'error',5000);
+          window.location.href = 'canceled.html';
+        }
+      } else {
+        showToast('پرداخت لغو شد', 'warning',5000);
+        window.location.href = 'canceled.html';
+      }
+    }
+
+    const timeout = setTimeout(doRedirect, 5000);
+    window.addEventListener('focus', () => setTimeout(doRedirect, 1000));
+</script>
+<div id="toast-container"></div>
+</body>
+</html>

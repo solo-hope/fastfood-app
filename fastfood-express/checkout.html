@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسویه حساب</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hidden{display:none!important}
+    .checkout-section{background:#1f1f1f;padding:1.5rem;border-radius:12px;margin-bottom:1rem;border:1px solid #333}
+    .delivery-option,.payment-option{padding:1rem;background:#2a2a2a;margin:0.5rem 0;border-radius:8px;cursor:pointer;transition:.3s}
+    .delivery-option.selected,.payment-option.selected{background:#333;border:2px solid #ef4444}
+    input,textarea{width:100%;padding:1rem;margin:0.8rem 0;background:#333;border:none;border-radius:8px;color:white;font-size:1rem}
+    #loading-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.95);z-index:9999;display:none;justify-content:center;align-items:center;flex-direction:column;color:white;font-size:1.4rem}
+    .spinner{width:60px;height:60px;border:6px solid #333;border-left:6px solid #ef4444;border-radius:50%;animation:s 1s linear infinite;margin-bottom:1rem}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p>در حال اتصال به درگاه زرین‌پال...</p>
+</div>
+
+<header>
+  <div class="header-actions">
+    <button onclick="history.back()" style="background:none;border:none;color:white;font-size:2rem">بازگشت</button>
+  </div>
+  <div class="logo">تسویه حساب</div>
+</header>
+
+<div class="container" style="padding:1rem">
+
+  <div class="checkout-section">
+    <h3>خلاصه سفارش</h3>
+    <div id="order-items">در حال بارگذاری...</div>
+  </div>
+
+  <div class="checkout-section" style="background:#2a2a2a">
+    <h3>جمع نهایی</h3>
+    <div style="font-size:1.5rem">
+      <div>مبلغ کالا: <span id="final-subtotal">۰ ریال</span></div>
+      <div>هزینه ارسال: ۲۰,۰۰۰ ریال</div>
+      <div style="border-top:2px solid #ef4444;padding-top:.8rem;color:#ef4444;font-weight:bold">
+        قابل پرداخت: <span id="final-total">۰ ریال</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="checkout-section">
+    <h3>روش تحویل</h3>
+    <div class="delivery-option selected" data-type="pickup">دریافت از فروشگاه</div>
+    <div class="delivery-option" data-type="delivery">تحویل در محل</div>
+  </div>
+
+  <div id="customer-info" class="checkout-section hidden">
+    <h3>اطلاعات تماس</h3>
+    <input type="text" id="name" placeholder="نام و نام خانوادگی">
+    <input type="tel" id="phone" placeholder="شماره تماس">
+    <textarea id="address" rows="3" placeholder="آدرس کامل (فقط برای تحویل در محل)" class="hidden"></textarea>
+  </div>
+
+  <div class="checkout-section">
+    <h3>روش پرداخت</h3>
+    <div class="payment-option selected" data-method="zarinpal">زرین‌پال (آنلاین)</div>
+    <div class="payment-option" data-method="cod">پرداخت در محل</div>
+  </div>
+
+  <button id="pay-btn" style="width:100%;padding:1.4rem;background:#ef4444;color:white;border:none;border-radius:12px;font-size:1.3rem;font-weight:bold;margin-top:2rem">
+    پرداخت نهایی
+  </button>
+</div>
+<script src="js/toast.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script src="js/payment.js"></script>
+
+<script>
+function updateCustomerInfo() {
+  const user = StateModule.getCurrentUser();
+  const isDelivery = document.querySelector('[data-type="delivery"]')?.classList.contains('selected') || false;
+
+  const section = document.getElementById('customer-info');
+  const address = document.getElementById('address');
+
+  if (!user || isDelivery) {
+    section.classList.remove('hidden');
+
+    if (user) {
+      document.getElementById('name').value = user.name || '';
+      document.getElementById('phone').value = user.phone || '';
+    } else {
+      document.getElementById('name').value = '';
+      document.getElementById('phone').value = '';
+    }
+
+    address.classList.toggle('hidden', !isDelivery);
+  } else {
+    section.classList.add('hidden');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // بررسی اینکه آیا کاربر ادمین است - اگر هست ریدایرکت کن
+  const user = StateModule.getCurrentUser();
+  if (user && user.role === 'admin') {
+    alert('ادمین‌ها نمی‌توانند سفارش دهند. لطفاً از حساب کاربری عادی استفاده کنید.');
+    window.location.href = 'index.html';
+    return;
+  }
+  
+  const cart = StateModule.getCart() || [];
+  let total = 0;
+
+  document.getElementById('order-items').innerHTML = cart.length === 0
+    ? '<p style="text-align:center;color:#888;padding:2rem">سبد خالی است</p>'
+    : cart.map(i => {
+        total += i.price;
+        return `<div style="padding:1rem 0;border-bottom:1px solid #444;display:flex;justify-content:space-between">
+                  <span>${i.emoji} ${i.name}</span>
+                  <span>${i.price.toLocaleString()} ریال</span>
+                </div>`;
+      }).join('');
+
+  document.getElementById('final-subtotal').textContent = total.toLocaleString() + ' ریال';
+  document.getElementById('final-total').textContent = (total + 20000).toLocaleString() + ' ریال';
+
+  document.querySelectorAll('.delivery-option[data-type]').forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll('.delivery-option[data-type]').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      updateCustomerInfo();
+    };
+  });
+
+  document.querySelectorAll('.payment-option[data-method]').forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll('.payment-option[data-method]').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+    };
+  });
+
+document.getElementById('pay-btn').addEventListener('click', () => {
+  const method = document.querySelector('.payment-option.selected')?.dataset.method || 'zarinpal';
+  const user = StateModule.getCurrentUser();
+  const isDelivery = document.querySelector('[data-type="delivery"]')?.classList.contains('selected') || false;
+
+  // اعتبارسنجی فرم برای کاربران غیرلاگین یا تحویل در محل
+  if (!user || isDelivery) {
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const address = document.getElementById('address').value.trim();
+    if (!name || !phone || (isDelivery && !address)) {
+      showToast('لطفاً همه فیلدها را پر کنید', 'error',5000);
+      return;
+    }
+  }
+
+  if (method === 'zarinpal') {
+    // اگر کاربر لاگین نکرده، از فرم استفاده کن
+    const emailInput = user?.email || document.getElementById('name').value.trim();
+    const phoneInput = user?.phone || document.getElementById('phone').value.trim();
+
+    const payload = {
+      email: emailInput && typeof emailInput === 'string' ? emailInput : "",
+      mobile: phoneInput && typeof phoneInput === 'string' ? String(phoneInput).replace(/[^0-9]/g, '') : ""
+    };
+
+    console.log('ارسال payload به زرین‌پال:', payload); // برای دیباگ
+    PaymentModule.handleZarinPalCheckout(payload);
+  } else {
+    showToast('سفارش ثبت شد — پرداخت در محل', 'success',5000);
+    StateModule.clearCart();
+    location.href = 'success.html';
+  }
+});
+
+  updateCustomerInfo();
+});
+</script>
+<div id="toast-container"></div>
+</body>
+</html>

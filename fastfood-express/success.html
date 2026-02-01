@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پرداخت موفق - فست‌فود اکسپرس</title>
+    <style>
+        body {
+            background-color: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .success-container {
+            text-align: center;
+            padding: 2rem;
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            border: 1px solid #10b981;
+            max-width: 400px;
+        }
+        .success-icon {
+            font-size: 4rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        .back-button {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+        .back-button:hover {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">✓</div>
+        <h2>پرداخت موفقیت‌آمیز!</h2>
+        <p>سفارش شما با موفقیت ثبت شد.</p>
+        <p>به زودی ایمیل تأیید را دریافت خواهید کرد.</p>
+        <p>از انتخاب فست‌فود اکسپرس متشکریم!</p>
+        <button class="back-button" onclick="window.location.href='index.html'">
+            بازگشت به صفحه اصلی
+        </button>
+    </div>
+   <div id="toast-container"></div>
+</body>
+</html>

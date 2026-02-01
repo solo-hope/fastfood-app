@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پرداخت لغو شد - فست‌فود اکسپرس</title>
+    <style>
+        body {
+            background-color: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .canceled-container {
+            text-align: center;
+            padding: 2rem;
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            border: 1px solid #f59e0b;
+            max-width: 400px;
+        }
+        .canceled-icon {
+            font-size: 4rem;
+            color: #f59e0b;
+            margin-bottom: 1rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .cart-button {
+            background-color: #ef4444;
+            color: white;
+        }
+        .cart-button:hover {
+            background-color: #dc2626;
+        }
+        .home-button {
+            background-color: #333;
+            color: white;
+            border: 1px solid #555;
+        }
+        .home-button:hover {
+            background-color: #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="canceled-container">
+        <div class="canceled-icon">⚠️</div>
+        <h2>پرداخت لغو شد</h2>
+        <p>پرداخت شما لغو شد.</p>
+        <p>سبد خرید شما ذخیره شده است. می‌توانید خرید را ادامه دهید یا بعداً دوباره تلاش کنید.</p>
+        <div class="button-group">
+            <button class="button cart-button" onclick="window.location.href='index.html'">
+                مشاهده سبد خرید
+            </button>
+            <button class="button home-button" onclick="window.location.href='index.html'">
+                ادامه خرید
+            </button>
+        </div>
+    </div>
+    <div id="toast-container"></div>
+</body>
+</html>
